@@ -26,7 +26,20 @@ jobs:
           root=pathlib.Path('.')
           bad=[]
           for p in root.rglob('*.md'):
-              for link in re.findall(r'\]\(([^)]+)\)',p.read_text(encoding='utf-8')):
+              visible=[]
+              fence=None
+              for line in p.read_text(encoding='utf-8').splitlines():
+                  marker=re.match(r'^\s*(`{3,}|~{3,})',line)
+                  if marker:
+                      token=marker.group(1)
+                      if fence is None: fence=token
+                      elif token[0]==fence[0] and len(token)>=len(fence): fence=None
+                      continue
+                  if fence is None: visible.append(line)
+              content='\n'.join(visible)
+              links=re.findall(r'\]\(([^)]+)\)',content)
+              links+=re.findall(r'^\[[^\]]+\]:\s+(\S+)',content,re.M)
+              for link in links:
                   target=urllib.parse.unquote(link.split('#')[0])
                   if not target or '://' in target or target.startswith('mailto:'): continue
                   if not (p.parent/target).exists(): bad.append(f'{p}: {target}')
