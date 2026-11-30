@@ -1,6 +1,6 @@
 # AI Agent Engineering Handbook
 
-한국어 AI 에이전트 기술 서적과 주간 생태계 분석 보고서를 공개합니다.
+한국어 AI 에이전트 기술 동향과 생태계 분석을 다룹니다. 주간 보고서와 해당 기술의 도입·검증 자료를 싣습니다. 별도의 개발 입문 커리큘럼과 실습 교재는 이 저장소의 범위에 포함하지 않습니다.
 
 - [GitBook 공개 사이트](https://free-bbok.gitbook.io/ai-agent-handbook)
 - [기술 서적 목차](SUMMARY.md)
