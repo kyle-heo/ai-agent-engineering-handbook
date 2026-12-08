@@ -1,6 +1,6 @@
 # 도구 사용, MCP와 브라우저 자동화
 
-> 자료 확인: 2026-12-01 KST.
+> 본문 자료 확인: 2026-12-01 KST. MCP 호환성 점검 자료 확인: 2026-12-08 KST.
 
 ## 1. 도구 호출은 언어와 실제 시스템이 만나는 경계다
 
@@ -42,6 +42,22 @@ flowchart TD
 ```
 
 정책 검사가 그림의 한 위치에만 있어야 한다는 뜻은 아니다. 대상 서비스도 자신의 접근 권한을 검사해야 한다. 호스트의 사용자 승인, 서버의 기능 제한, 실제 서비스의 권한이 서로 보완되도록 설계한다. 프롬프트 안의 “허용된 작업만 수행하라”는 문장은 이 집행을 대신하지 않는다.
+
+### 운영에서 확인할 것: 실제로 쓰인 프로토콜 버전
+
+호스트를 업데이트했다면 연결 성공 여부보다 **어느 버전으로 연결됐는지** 먼저 확인한다. [Pi v1.8.0][mcp-pi]은 2026-12-03에 `2026-07-28` 지원을 추가했지만 기본 연결은 기존 `initialize`로 시작한다. 두 규격을 모두 받는 서버에서 새 규격을 검증하려면 해당 서버의 `mcp.json` 설정에서 `"protocol": "2026-07-28"`을 명시한다. [TypeScript SDK v2.4.0][mcp-ts]의 클라이언트도 설정을 생략하면 구버전을 쓴다. 다만 `auto`를 켜면 Pi의 기본 동작과 달리 `server/discover`로 먼저 확인한다.
+
+| 점검할 항목 | 구버전 `2025-11-25` | 새 규격 `2026-07-28` |
+| --- | --- | --- |
+| 초기 연결 | `initialize`로 버전과 기능을 협상한다. | `initialize`가 없다. 필요하면 `server/discover`로 서버가 제공하는 버전을 확인한다. |
+| Streamable HTTP | 서버가 세션 ID를 발급했다면 후속 요청에 담는다. | 프로토콜 세션 ID가 없다. 요청마다 `_meta`에 버전과 클라이언트 기능을 담고, HTTP 요청 헤더에도 프로토콜 버전을 표시한다. |
+| 오래 걸리는 도구 | 2025-11-25의 Tasks는 실험 기능이었다. | [Tasks][mcp-tasks]는 선택 확장이다. 호스트와 서버가 지원하는지, 필요한 도구가 작업 ID를 반환하고 상태를 조회할 수 있는지 별도로 확인한다. |
+
+장애 대응에서는 **추가 입력 요청**과 **응답 유실**을 구분한다. [새 규격의 변경 목록][mcp-2026]에 따르면, `input_required`를 받으면 필요한 입력을 확인해 원래 요청에 `inputResponses`를 더해 보낸다. 반면 Streamable HTTP 응답이 끊기면 예전 SSE 이벤트부터 이어 받는 기능이 없다. 규격상 다시 보내는 JSON-RPC 요청에는 새 ID가 필요하지만, 이 ID로 업무 중복까지 막을 수는 없다. 부작용이 있는 도구라면 상태를 먼저 조회하고, 재전송이 필요할 때는 서버와 합의한 동일한 업무 키로 중복 실행을 막는다. 상태를 확인할 방법도 중복 방지 수단도 없다면 자동 재시도하지 않는다.
+
+가령 보고서 내보내기를 요청했는데 응답만 끊겼다고 하자. 검수 환경에서 같은 내보내기 키로 상태를 조회했을 때 파일이 이미 만들어졌다면 그 파일을 돌려주면 된다. 서버에서 미실행을 확인해 재시도할 때도 같은 업무 키에 파일이 하나만 생기는지 확인한다. 구버전 호스트를 함께 운영한다면 각 호스트·서버·전송 방식 조합에서 도구 목록과 호출을 시험하고, 해당되는 조합에서만 추가 입력·Tasks 조회·응답 단절을 검증한다. 이 예시는 검증 설계이며 실제 호스트 조합을 실행한 결과가 아니다.
+
+공식 자료는 2026-12-08 KST에 확인했다. [MCP 릴리스 계획][mcp-cycle]의 `2027-03-30`은 다음 규격의 목표일이며, 현재 배포에 사용할 버전으로 간주하지 않는다.
 
 ## 4. 인증과 권한을 구분한다
 
@@ -102,3 +118,8 @@ flowchart TD
 [mcp-security]: https://modelcontextprotocol.io/specification/latest/basic/security_best_practices
 [browser-use]: https://github.com/browser-use/browser-use
 [skills]: https://agentskills.io/specification
+[mcp-pi]: https://github.com/earendil-works/pi/releases/tag/v1.8.0
+[mcp-ts]: https://github.com/modelcontextprotocol/typescript-sdk/blob/v2.4.0/docs/protocol-versions.md
+[mcp-tasks]: https://tasks.extensions.modelcontextprotocol.io/specification/2026-07-28/tasks
+[mcp-cycle]: https://blog.modelcontextprotocol.io/posts/mcp-release-cycle/
+[mcp-2026]: https://modelcontextprotocol.io/specification/2026-07-28/changelog
