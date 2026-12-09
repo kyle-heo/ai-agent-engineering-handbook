@@ -29,6 +29,21 @@
 
 키워드 검색은 고유명사와 정확한 식별자에 유리할 수 있고, 벡터 검색은 표현이 다른 관련 개념을 찾는 데 도움이 될 수 있다. 두 방식을 결합한 뒤 순위를 다시 정하는 설계도 가능하다. 다만 검색 단계를 늘리면 지연과 운영 비용이 추가된다. 어떤 단계에서 개선이 생겼는지 측정하지 않으면 복잡성만 커질 수 있다.
 
+### 색인 작업은 끝났는데 채팅이 이전 버전을 인용한다면
+
+전체를 다시 색인하기 전에 수정한 문서 한 건을 고른다. 원본이 갱신됐는지, 같은 버전이 검색 경로를 통과했는지, 답변이 그 버전을 썼는지는 각각 따로 확인할 수 있다.
+
+| 확인할 곳 | 통과 기준 | 다르면 먼저 볼 곳 |
+| --- | --- | --- |
+| 원본·수집 | 원본 ID와 개정 번호가 수집 결과와 같다. | 수집 시각과 읽은 원본을 확인한다. |
+| 색인 | 문서 추가·갱신 작업이 올바른 인덱스에서 끝났고, 문서 ID로 읽으면 새 버전이 나온다. | 작업 종류·상태·대상 인덱스를 본다. 비동기 요청 접수만으로 성공을 기록하지 않는다. |
+| 검색 | 실제 사용자 역할로 새 대화에서 질문했을 때 검색 근거에 새 버전이 들어온다. | 호출된 검색 도구, 권한·버전 필터, 중복 문서와 순위를 확인한다. |
+| 답변 | 답변의 값과 인용한 원문 버전이 모두 맞다. | 모델에 전달한 문맥과 인용 연결을 확인한다. |
+
+가상 예로, 운영 지침 `OPS-014` 8판에서 마감 시각을 17시에서 18시로 바꿨다고 하자. 최신판이 ID 조회에는 나오는데 채팅의 검색 결과에는 7판만 있다면, 재색인보다 검색 경로부터 확인한다. 검색 근거에는 8판이 있는데 답변이 여전히 17시라면 모델 입력과 인용 쪽을 본다. 답변이 우연히 18시여도 7판을 인용하면 통과가 아니다. 앱에 붙인 외부 검색과 내장 지식베이스를 둘 다 쓰는 팀이라면 같은 질문을 경로별로 검증한다. 한쪽 성공을 다른 쪽의 색인 성공으로 기록하지 않는다.
+
+Meilisearch에서는 [작업 상태][meili-task]와 [ID로 읽은 문서][meili-document]를 각각 확인할 수 있다. 2026-12-07 KST에 공개된 [Meilisearch v1.60.0 릴리스][meili-release]에는 색인 중 렌더링·임베딩 오류를 무시할 수 있는 실험 설정 `ignoreEmbedderFailure`가 추가됐다. 이 설정을 켜고 벡터 검색을 운영한다면, 작업 상태나 ID 조회에 그치지 말고 실제 질의에서 새 근거가 반환되는지도 본다. 내장 지식베이스를 사용한다면 [Open WebUI의 RAG 점검 문서][open-webui-rag]처럼 해당 기능의 입력 문맥과 검색 설정을 별도로 확인한다. 공식 문서·릴리스 확인: 2026-12-09 KST. 위 예시는 제품 실행 결과가 아니다.
+
 ## 4. 대표 프로젝트를 같은 종류로 묶지 않는다
 
 [GBrain][gbrain]은 원본 Markdown을 동기화하고 CLI·MCP로 검색하는 구성을 공식 문서에 소개한다. 혼합 검색과 유형이 있는 그래프를 쓰며 기본 저장은 PGLite, 공유·확장 경로는 PostgreSQL과 pgvector로 설명한다. 원본을 어디에 둘지 고민할 때 참고할 만하지만 특정 업무의 정확도와 접근 제어는 별도 검증이 필요하다.
@@ -95,3 +110,7 @@
 [mem0]: https://github.com/mem0ai/mem0
 [pgvector]: https://github.com/pgvector/pgvector
 [rls]: https://www.postgresql.org/docs/current/ddl-rowsecurity.html
+[meili-task]: https://www.meilisearch.com/docs/reference/api/async-task-management/get-task
+[meili-document]: https://www.meilisearch.com/docs/reference/api/documents/get-document
+[meili-release]: https://github.com/meilisearch/meilisearch/releases/tag/v1.60.0
+[open-webui-rag]: https://docs.openwebui.com/troubleshooting/rag/
