@@ -45,5 +45,5 @@ GitHub Markdown이 정본이다. PR에서 근거와 확인 시점, 공개 범위
 - [GitHub·GitBook 배포 절차](appendices/publishing.md)
 - [기여 안내](CONTRIBUTING.md)
 
-책의 원문에는 [LICENSE](LICENSE)가 적용된다. 인용한 프로젝트는 각각의 라이선스를 따른다. 코드·스킬·데이터·모델 가중치·서비스의 조건은 따로 확인한다.
+책의 원문에는 [LICENSE](https://github.com/kyle-heo/ai-agent-engineering-handbook/blob/main/LICENSE)가 적용된다. 인용한 프로젝트는 각각의 라이선스를 따른다. 코드·스킬·데이터·모델 가중치·서비스의 조건은 따로 확인한다.
 
