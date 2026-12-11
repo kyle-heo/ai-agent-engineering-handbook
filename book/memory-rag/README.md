@@ -42,7 +42,9 @@
 
 가상 예로, 운영 지침 `OPS-014` 8판에서 마감 시각을 17시에서 18시로 바꿨다고 하자. 최신판이 ID 조회에는 나오는데 채팅의 검색 결과에는 7판만 있다면, 재색인보다 검색 경로부터 확인한다. 검색 근거에는 8판이 있는데 답변이 여전히 17시라면 모델 입력과 인용 쪽을 본다. 답변이 우연히 18시여도 7판을 인용하면 통과가 아니다. 앱에 붙인 외부 검색과 내장 지식베이스를 둘 다 쓰는 팀이라면 같은 질문을 경로별로 검증한다. 한쪽 성공을 다른 쪽의 색인 성공으로 기록하지 않는다.
 
-Meilisearch에서는 [작업 상태][meili-task]와 [ID로 읽은 문서][meili-document]를 각각 확인할 수 있다. 2026-12-07 KST에 공개된 [Meilisearch v1.60.0 릴리스][meili-release]에는 색인 중 렌더링·임베딩 오류를 무시할 수 있는 실험 설정 `ignoreEmbedderFailure`가 추가됐다. 이 설정을 켜고 벡터 검색을 운영한다면, 작업 상태나 ID 조회에 그치지 말고 실제 질의에서 새 근거가 반환되는지도 본다. 내장 지식베이스를 사용한다면 [Open WebUI의 RAG 점검 문서][open-webui-rag]처럼 해당 기능의 입력 문맥과 검색 설정을 별도로 확인한다. 공식 문서·릴리스 확인: 2026-12-09 KST. 위 예시는 제품 실행 결과가 아니다.
+Meilisearch에서는 [작업 상태][meili-task]와 [ID로 읽은 문서][meili-document]를 각각 확인할 수 있다. 2026-12-07 KST에 공개된 [Meilisearch v1.60.0 릴리스][meili-release]에는 색인 중 렌더링·임베딩 오류를 무시할 수 있는 실험 설정 `ignoreEmbedderFailure`가 추가됐다. 이 설정을 켜고 벡터 검색을 운영한다면, 작업 상태나 ID 조회에 그치지 말고 실제 질의에서 새 근거가 반환되는지도 본다. 공식 문서·릴리스 확인: 2026-12-09 KST. 위 예시는 제품 실행 결과가 아니다.
+
+Open WebUI의 내장 지식베이스라면 먼저 새 채팅에 올바른 자료를 연결했는지 확인한다. 그다음 답변에 표시된 출처를 열어 새 버전의 문장을 찾는다. 짧은 테스트 문서에서 전문을 쓰는 모드로는 답을 찾지만 관련 문단만 가져오는 모드에서는 찾지 못한다면, 전체를 다시 색인하기 전에 검색 대상과 반환 문단부터 비교한다. 모드와 인용은 [Open WebUI 공식 문서][open-webui-rag]를 참고한다(2026-12-11 KST 확인). 이 비교는 진단 방법이며 제품 실측 결과가 아니다.
 
 ## 4. 대표 프로젝트를 같은 종류로 묶지 않는다
 
@@ -113,4 +115,4 @@ Meilisearch에서는 [작업 상태][meili-task]와 [ID로 읽은 문서][meili-
 [meili-task]: https://www.meilisearch.com/docs/reference/api/async-task-management/get-task
 [meili-document]: https://www.meilisearch.com/docs/reference/api/documents/get-document
 [meili-release]: https://github.com/meilisearch/meilisearch/releases/tag/v1.60.0
-[open-webui-rag]: https://docs.openwebui.com/troubleshooting/rag/
+[open-webui-rag]: https://docs.openwebui.com/features/knowledge/
