@@ -59,6 +59,14 @@ flowchart TD
 
 공식 자료는 2026-12-08 KST에 확인했다. [MCP 릴리스 계획][mcp-cycle]의 `2027-03-30`은 다음 규격의 목표일이며, 현재 배포에 사용할 버전으로 간주하지 않는다.
 
+### 작업 취소 응답만 보고 중단 처리하지 않는다
+
+작업 취소 버튼을 만들 때는 서버의 응답과 실제 실행 중단을 따로 기록한다. [2025-11-25 실험 규격][mcp-task-cancel-2025]은 유효한 취소 요청에 답하기 전에 상태를 `cancelled`로 바꾸지만, 이미 시작한 실행은 계속될 수 있다. [2026-07-28 Tasks 확장][mcp-task-cancel-2026]은 취소 요청을 받았다는 응답만 보장한다. 응답 뒤에도 `working`일 수 있고, 먼저 끝난 작업이 `completed`로 남을 수도 있다.
+
+화면에는 우선 ‘취소 요청됨’을 표시한다. 실행 프로세스의 종료와 대상 시스템의 변경 여부를 확인한 후, 확인한 결과만 표시한다. 새 확장에서 `resultType: "complete"`는 응답 형식이다. `status: "completed"`여도 도구 결과의 `isError: true`를 확인해야 한다. JSON-RPC 오류로 끝난 작업은 `failed`로 구분한다.
+
+예를 들어 외부 저장소에 파일을 쓰는 모의 도구가 취소 요청을 받았지만 계속 실행되고, 이후 도구 오류를 반환한다고 하자. 시험에서는 화면이 ‘중단 확인’이나 ‘저장 성공’을 표시하지 않는지, 같은 업무 키로 저장 상태를 조회하기 전에는 다시 쓰지 않는지를 본다. 이 예시는 검증 방법이며, 특정 호스트나 서버에서 실행한 결과는 아니다. 두 취소 규격은 2026-12-12 KST에 확인했다.
+
 ## 4. 인증과 권한을 구분한다
 
 로그인한 사용자라고 해서 모든 문서를 읽거나 게시할 수 있는 건 아니다. 호출 대상과 사용자, 허용 범위가 맞는지 도구를 실행하기 전에 확인한다. 다른 서비스용 토큰을 그대로 전달하지 않는 이유도 여기에 있다. 구체적인 경계는 [MCP 보안 지침][mcp-security]을 참고한다.
@@ -123,3 +131,5 @@ flowchart TD
 [mcp-tasks]: https://tasks.extensions.modelcontextprotocol.io/specification/2026-07-28/tasks
 [mcp-cycle]: https://blog.modelcontextprotocol.io/posts/mcp-release-cycle/
 [mcp-2026]: https://modelcontextprotocol.io/specification/2026-07-28/changelog
+[mcp-task-cancel-2025]: https://modelcontextprotocol.io/specification/2025-11-25/basic/utilities/tasks#task-cancellation
+[mcp-task-cancel-2026]: https://tasks.extensions.modelcontextprotocol.io/specification/2026-07-28/tasks#task-cancellation
