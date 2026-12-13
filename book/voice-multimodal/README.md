@@ -64,6 +64,14 @@
 
 한국어 인식률을 비교할 때는 띄어쓰기와 표기 기준부터 맞춘다. 영어 약어·제품명·숫자가 섞인 발화와 실제 소음 조건을 넣어야 내부 업무에서의 정확도를 판단할 수 있다. 공개 벤치마크로 이를 대신하지 않고, 평가에 쓰는 녹음과 전사 자료의 처리 권한도 확인한다.
 
+### 오프라인 사용은 첫 실행부터 확인한다
+
+설치 직후 인터넷을 끊어도 써야 하는 앱이라면, 인식률을 비교하기 전에 **그 기기에서 첫 녹음과 저장이 되는지** 확인한다. 안드로이드의 [오프라인 인식 선호 옵션][android-offline-intent]은 인식기 구현에 따라 무시될 수 있다. 기기에 온디바이스 인식 서비스가 있는 것과 요청한 한국어 모델이 이미 설치된 것은 별개다. Android 13(API 33) 이상에서는 [인식 지원 상태][android-recognition-support]로 설치된 언어와 내려받아야 할 언어를 구분할 수 있다. 인식기가 지원 상태를 알려 주지 않으면 오프라인 가능으로 처리하지 않는다.
+
+앱이 모델을 직접 싣는다면 [Play Asset Delivery][android-asset-delivery]의 배포 시점을 확인한다. 설치 시 배포(install-time)는 팩을 첫 실행부터 쓸 수 있지만, 설치 직후 배포(fast-follow)와 요청 시 배포(on-demand)는 첫 실행에서 팩이 아직 없을 수 있다. 팩이 있다는 사실도 로그인 없이 앱이 열리거나 녹음이 저장된다는 뜻은 아니다. (Android 문서 확인: 2026-12-13 KST.)
+
+가상 검증에서는 같은 기기에서 두 경우를 나눈다. 설치가 끝나자마자 인터넷을 끄고 처음 여는 경우와, 온라인에서 초기 설정을 마친 뒤 앱을 닫고 오프라인으로 다시 여는 경우다. 같은 짧은 한국어 문장을 녹음하고, 전사한 뒤 저장한 기록을 다시 연다. 실패하면 앱 시작, 모델 준비, 전사, 저장 중 어디서 멈췄는지 먼저 적는다. 모델이 준비되지 않았다면 사용자에게 알리고, 동의 없이 녹음을 서버 인식으로 넘기지 않는다.
+
 ## 8. 라이선스, 자료 보존과 도입 판단
 
 프레임워크 코드, 음성 인식 모델, 합성 음성, 외부 음성 API, 코덱과 배포 파일의 조건은 각각 확인한다. 공개 모델을 쓴다는 사실이 녹음에 대한 권한이나 특정인의 음성을 모방할 권한을 만들어 주지 않는다. 조직의 녹음·보존·삭제 정책에 맞추어 원본 음성, 전사, 요약, 로그의 보존 범위를 정한다. 법적 의무의 세부 판단은 적용 지역과 실제 이용 목적에 따라 달라지므로 이 장에서 일괄 확정하지 않는다.
@@ -79,6 +87,7 @@
 3. 고유명사·숫자·부정 표현의 정확도를 따로 측정하는가?
 4. 화면과 녹음의 민감한 정보가 어디에 저장되는가?
 5. 음성·영상이 텍스트보다 실제 업무에 유리하다는 근거가 있는가?
+6. 오프라인 첫 실행과 온라인 초기화 후의 오프라인 재실행을 각각 검증했는가?
 
 ## 공식 근거와 이어 읽기
 
@@ -91,3 +100,6 @@
 [livekit]: https://docs.livekit.io/agents/
 [pipecat]: https://github.com/pipecat-ai/pipecat
 [whisper]: https://github.com/openai/whisper
+[android-offline-intent]: https://developer.android.com/reference/android/speech/RecognizerIntent#EXTRA_PREFER_OFFLINE
+[android-recognition-support]: https://developer.android.com/reference/android/speech/RecognitionSupport
+[android-asset-delivery]: https://developer.android.com/guide/playcore/asset-delivery
