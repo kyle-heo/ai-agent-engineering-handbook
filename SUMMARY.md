@@ -21,6 +21,8 @@
 * [2026-W48](weekly/2026/2026-W48.md)
 * [2026-W49](weekly/2026/2026-W49.md)
 
+* [2026-W51 / Vol.04](weekly/2026/2026-W51.md)
+
 ## 부록
 
 * [자료 조사와 편집 방법](appendices/editorial-method.md)
