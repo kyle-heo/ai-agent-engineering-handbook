@@ -48,6 +48,20 @@ flowchart TD
 
 재시도 정책도 오류 종류에 따라 달라야 한다. 일시적인 연결 실패, 권한 부족, 잘못된 인수, 사용량 제한은 같은 방식으로 처리할 수 없다. 재시도 횟수와 대기 시간, 전체 마감 시간, 모델 호출 예산을 실행기 전체에서 제한해야 한다. 각 하위 계층이 독립적으로 재시도하면 호출 수가 예상보다 크게 늘어날 수 있다.
 
+### LangGraph에서 저장 오류를 어디까지 기다릴 것인가
+
+LangGraph의 `durability`는 다음 단계가 체크포인트 저장을 기다릴지 정한다. 승인 다음에 외부 쓰기가 이어지는 흐름이라면 저장 지연을 재기 전에, 저장 실패를 알아차리기 전까지 어느 단계가 시작될 수 있는지 확인한다.
+
+| 모드 | 저장 시점 | 장애 시 주의점 |
+| --- | --- | --- |
+| `sync` | 저장을 마친 뒤 다음 단계 시작 | 다음 단계 진입은 늦어지지만, 실패한 체크포인트를 지나 진행하지 않는다. 외부 API 요청의 결과는 별도로 확인한다. |
+| `async` | 다음 단계와 저장이 겹칠 수 있음 | 저장이 끝나기 전에 프로세스가 종료되면 최근 상태가 없을 수 있다. |
+| `exit` | 완료·오류·승인 대기로 실행을 빠져나갈 때 저장 | 실행 도중 프로세스가 종료되면 이번 실행의 중간 상태에서 복구할 수 없다. |
+
+Python LangGraph 1.3.3은 `async` 체크포인트 저장 실패를 감지한 뒤 다음 단계를 시작하기 전에 오류를 반환하도록 바뀌었다. 실패를 감지하기 전에 이미 시작한 단계는 이 변경으로 중단되지 않는다. 개별 태스크 쓰기(`put_writes`) 실패는 이 수정의 대상이 아니다. [저장 모드 공식 문서][langgraph-durability]와 [1.3.3 수정 내역][langgraph-save-failure]을 2026-12-14 KST에 확인했다.
+
+가령 승인된 가상 문서의 게시를 시험한다면, 체크포인트 저장 실패와 게시 요청 후 응답 유실을 따로 재현한다. 첫 경우에는 오류를 감지한 뒤 새 단계가 시작되는지, 두 번째는 재시작 뒤 같은 게시 식별자로 결과를 조회해 중복 생성하지 않는지 본다. 이 절차는 검증 예시이며 실제 게시 서비스나 저장소로 실행한 결과는 아니다.
+
 ## 5. 핸드오프와 도구로 호출하는 에이전트
 
 자료 조사만 맡기면 주 에이전트가 결과를 받아 판단하고 사용자에게 답한다. 대화를 통째로 넘기는 핸드오프는 그다음 응답과 책임까지 옮긴다. 앞의 경우에는 반환할 자료의 형식을, 뒤의 경우에는 전달할 사용자 맥락과 책임이 바뀌는 시점을 정한다. 구현 예는 [Agents SDK 문서][agents-sdk]에서 볼 수 있다.
@@ -94,3 +108,6 @@ flowchart TD
 [agents-sdk]: https://openai.github.io/openai-agents-python/
 [crewai]: https://github.com/crewAIInc/crewAI
 [effective]: https://www.anthropic.com/research/building-effective-agents
+
+[langgraph-durability]: https://docs.langchain.com/oss/python/langgraph/checkpointers.md#durability-modes
+[langgraph-save-failure]: https://github.com/langchain-ai/langgraph/pull/10139
