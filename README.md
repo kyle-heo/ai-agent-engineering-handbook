@@ -6,7 +6,7 @@
 
 - [GitBook 공개 사이트](https://free-bbok.gitbook.io/ai-agent-handbook)
 - [전체 목차](SUMMARY.md)
-- [최신 수록 보고서: 2026-W49](weekly/2026/2026-W49.md)
+- [최신 수록 보고서: 2026-W50](weekly/2026/2026-W50.md)
 - [GitHub 원본](https://github.com/kyle-heo/ai-agent-engineering-handbook)
 
 ## 이 책이 답하는 질문
@@ -32,7 +32,8 @@
 |---|---|
 | [2026-W47 / Vol.00](weekly/2026/2026-W47.md) | 첫 생태계 관측과 검토 기준 |
 | [2026-W48](weekly/2026/2026-W48.md) | 후속 기술 변화와 도입 검토 |
-| [2026-W49](weekly/2026/2026-W49.md) | 최근 관측과 검증 대상 |
+| [2026-W49](weekly/2026/2026-W49.md) | 11월 말의 주요 변경과 검증 대상 |
+| [2026-W50](weekly/2026/2026-W50.md) | 실행 격리, 검색 품질, 운영 검증 |
 
 이 표에는 공개된 보고서만 넣는다. 저장소에 초안이 먼저 올라올 수 있으며, main 병합과 공개 페이지 반영은 별도로 확인한다.
 
