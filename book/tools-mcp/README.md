@@ -67,6 +67,20 @@ flowchart TD
 
 예를 들어 외부 저장소에 파일을 쓰는 모의 도구가 취소 요청을 받았지만 계속 실행되고, 이후 도구 오류를 반환한다고 하자. 시험에서는 화면이 ‘중단 확인’이나 ‘저장 성공’을 표시하지 않는지, 같은 업무 키로 저장 상태를 조회하기 전에는 다시 쓰지 않는지를 본다. 이 예시는 검증 방법이며, 특정 호스트나 서버에서 실행한 결과는 아니다. 두 취소 규격은 2026-12-12 KST에 확인했다.
 
+### 도구 설명을 줄인 것과 캐시에 적중한 것은 다르다
+
+모델이 문서 상태를 조회할 때 게시나 삭제 도구의 설명까지 매번 읽을 필요는 없다. 요청 단계와 권한이 명확하다면 호스트가 먼저 조회 도구만 골라 넘기는 편이 단순하다. 어떤 도구가 필요한지 미리 정하기 어렵고 목록이 크다면 필요할 때 정의를 불러오는 방식을 검토한다. [Claude 도구 검색][claude-tool-search]에서 `defer_loading`은 도구 정의를 나중에 모델 컨텍스트에 넣는 옵션이다. 도구 검색을 사용해도 호출 시의 대상·권한 검사는 따로 해야 한다.
+
+| 먼저 줄일 대상 | 선택 | 놓치기 쉬운 조건 |
+| --- | --- | --- |
+| 쓰지 않는 도구 정의 | 호스트에서 후보를 좁히거나 필요한 정의만 불러온다. | 필요한 후보를 놓치면 잘못된 도구로 진행하지 않고 보류한다. |
+| 너무 큰 도구 결과 | 호스트가 필요한 필드와 근거 ID를 남기고, 상세는 다시 조회한다. | 오류 상태·버전·근거를 길이 제한 때문에 버리지 않는다. |
+| 반복해서 보내는 동일한 접두부 | [프롬프트 캐싱][claude-prompt-cache]으로 앞부분을 재사용한다. | 캐시 읽기 토큰도 전체 입력량에 포함된다. |
+
+예를 들어 문서의 게시 가능 여부를 확인하는 도구라면 먼저 현재 리비전과 검토 결과만 반환하고, 둘이 일치하지 않을 때 차이를 다시 읽는다. 이 단계에는 게시 도구를 열지 않는다. 이 구조로 바꿀 때는 같은 모델과 요청 묶음으로 변경 전후를 비교한다. 첫 호출이 아니라 **요청이 끝날 때까지** 도구 검색과 재시도를 포함한 입력·출력 토큰, 도구 호출 횟수, 지연, 비용을 합산한다. Claude Messages API의 입력량은 `input_tokens`, `cache_creation_input_tokens`, `cache_read_input_tokens`를 더해 비교하고, 비용은 항목별로 구분한다. 공급자가 제시한 절감률을 우리 환경의 수치로 쓰지 않는다.
+
+가상 시험에는 정상 조회뿐 아니라 검토 뒤 문서가 바뀐 경우, 필요한 도구가 검색되지 않은 경우, 근거 ID가 없음에도 모델이 완료를 선언한 경우를 넣는다. 평균 토큰 수가 줄더라도 잘못된 리비전이 통과하거나 권한 밖의 호출이 실행되면 출고하지 않는다. 위 예시는 도입 판단 기준이며 성능 실측이 아니다. 공식 문서는 2026-12-16 KST에 확인했다.
+
 ## 4. 인증과 권한을 구분한다
 
 로그인한 사용자라고 해서 모든 문서를 읽거나 게시할 수 있는 건 아니다. 호출 대상과 사용자, 허용 범위가 맞는지 도구를 실행하기 전에 확인한다. 다른 서비스용 토큰을 그대로 전달하지 않는 이유도 여기에 있다. 구체적인 경계는 [MCP 보안 지침][mcp-security]을 참고한다.
@@ -133,3 +147,5 @@ flowchart TD
 [mcp-2026]: https://modelcontextprotocol.io/specification/2026-07-28/changelog
 [mcp-task-cancel-2025]: https://modelcontextprotocol.io/specification/2025-11-25/basic/utilities/tasks#task-cancellation
 [mcp-task-cancel-2026]: https://tasks.extensions.modelcontextprotocol.io/specification/2026-07-28/tasks#task-cancellation
+[claude-tool-search]: https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool
+[claude-prompt-cache]: https://platform.claude.com/docs/en/build-with-claude/prompt-caching
